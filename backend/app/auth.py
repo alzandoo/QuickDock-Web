@@ -5,7 +5,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from . import models as m
 
-TOKEN_SECRET = os.getenv('QUICKDOCK_SECRET_KEY', 'CHANGE-ME-quickdock-development-secret-before-deployment')
+APP_ENV = os.getenv("APP_ENV", "development").lower()
+TOKEN_SECRET = os.getenv("QUICKDOCK_SECRET_KEY")
+
+if not TOKEN_SECRET:
+    if APP_ENV == "production":
+        raise RuntimeError(
+            "QUICKDOCK_SECRET_KEY must be set when APP_ENV=production"
+        )
+    TOKEN_SECRET = "CHANGE-ME-quickdock-development-secret-before-deployment"
+
 TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7
 
 def _b64(data: bytes) -> str:

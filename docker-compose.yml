@@ -1,0 +1,16 @@
+services:
+  quickdock-api:
+    build: ./backend
+    container_name: quickdock-api
+    ports: ["8000:8000"]
+    environment:
+      QUICKDOCK_DATA_DIR: /data
+    volumes:
+      - quickdock-data:/data
+  quickdock-web:
+    build: ./frontend
+    container_name: quickdock-web
+    ports: ["5173:80"]
+    depends_on: [quickdock-api]
+volumes:
+  quickdock-data:

@@ -14,6 +14,8 @@ class TaskIn(BaseModel):
     status: Literal["Todo", "In Progress", "Done"] = "Todo"
     due_at: datetime | None = None
     recurrence: Literal["None", "Daily", "Weekly", "Monthly"] = "None"
+    color: Literal["yellow", "blue", "pink", "green", "purple", "orange"] = "blue"
+    environment: Literal["Work", "Personal"] = "Work"
     @field_validator("title")
     @classmethod
     def clean_title(cls, v): return v.strip()
@@ -26,7 +28,8 @@ class NoteIn(BaseModel):
     content: str = ""
     pinned: bool = False
     archived: bool = False
-    color: str = "yellow"
+    color: Literal["yellow", "blue", "pink", "green", "purple", "orange"] = "yellow"
+    environment: Literal["Work", "Personal"] = "Work"
 class NoteOut(NoteIn, ORMModel):
     id: int
     updated_at: datetime
@@ -44,6 +47,8 @@ class LinkIn(BaseModel):
     title: str = Field(min_length=1, max_length=120)
     url: str = Field(min_length=4, max_length=1000)
     category: str = "General"
+    color: Literal["yellow", "blue", "pink", "green", "purple", "orange"] = "blue"
+    environment: Literal["Work", "Personal"] = "Work"
 class LinkOut(LinkIn, ORMModel):
     id: int
 
@@ -53,3 +58,4 @@ class SettingIn(BaseModel):
 class FocusIn(BaseModel):
     duration_minutes: int = Field(ge=1, le=180)
     completed: bool = True
+    environment: Literal["Work", "Personal"] = "Work"

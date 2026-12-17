@@ -45,6 +45,16 @@ async def lifespan(app: FastAPI):
                         )
                     )
 
+                additions = {
+                    "tasks": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
+                    "notes": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
+                    "quick_links": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
+                    "focus_sessions": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
+                }.get(table, {})
+                for column, declaration in additions.items():
+                    if column not in cols:
+                        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {declaration}"))
+
     yield
 
 
@@ -205,6 +215,7 @@ def health():
 def tasks(
     db: Session = Depends(get_user_db),
     include_completed: bool = True,
+    environment: str = "All",
 ):
     q = select(m.Task).order_by(
         m.Task.completed,
@@ -215,6 +226,8 @@ def tasks(
 
     if not include_completed:
         q = q.where(m.Task.completed.is_(False))
+    if environment in ("Work", "Personal"):
+        q = q.where(m.Task.environment == environment)
 
     return db.scalars(q).all()
 
@@ -289,6 +302,8 @@ def toggle_task(item_id: int, db: Session = Depends(get_user_db)):
                     category=item.category,
                     due_at=next_due,
                     recurrence=item.recurrence,
+                    color=item.color,
+                    environment=item.environment,
                 )
             )
             db.commit()
@@ -312,11 +327,13 @@ def delete_task(item_id: int, db: Session = Depends(get_user_db)):
 def notes(
     db: Session = Depends(get_user_db),
     archived: bool = False,
+    environment: str = "All",
 ):
+    q = select(m.Note).where(m.Note.archived == archived)
+    if environment in ("Work", "Personal"):
+        q = q.where(m.Note.environment == environment)
     return db.scalars(
-        select(m.Note)
-        .where(m.Note.archived == archived)
-        .order_by(m.Note.pinned.desc(), m.Note.updated_at.desc())
+        q.order_by(m.Note.pinned.desc(), m.Note.updated_at.desc())
     ).all()
 
 
@@ -412,13 +429,11 @@ def delete_snippet(item_id: int, db: Session = Depends(get_user_db)):
 
 
 @app.get("/api/links", response_model=list[s.LinkOut])
-def links(db: Session = Depends(get_user_db)):
-    return db.scalars(
-        select(m.QuickLink).order_by(
-            m.QuickLink.category,
-            m.QuickLink.title,
-        )
-    ).all()
+def links(db: Session = Depends(get_user_db), environment: str = "All"):
+    q = select(m.QuickLink)
+    if environment in ("Work", "Personal"):
+        q = q.where(m.QuickLink.environment == environment)
+    return db.scalars(q.order_by(m.QuickLink.category, m.QuickLink.title)).all()
 
 
 @app.post("/api/links", response_model=s.LinkOut, status_code=201)
@@ -431,6 +446,20 @@ def create_link(data: s.LinkIn, db: Session = Depends(get_user_db)):
 
     item = m.QuickLink(**data.model_dump())
     db.add(item)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+@app.patch("/api/links/{item_id}", response_model=s.LinkOut)
+def update_link(item_id: int, data: s.LinkIn, db: Session = Depends(get_user_db)):
+    if not data.url.startswith(("https://", "http://")):
+        raise HTTPException(422, "URL must start with http:// or https://")
+    item = db.get(m.QuickLink, item_id)
+    if not item:
+        raise HTTPException(404, "Link not found")
+    for key, value in data.model_dump().items():
+        setattr(item, key, value)
     db.commit()
     db.refresh(item)
     return item
@@ -494,6 +523,7 @@ def add_focus_session(
     item = m.FocusSession(
         duration_minutes=data.duration_minutes,
         completed=data.completed,
+        environment=data.environment,
     )
 
     db.add(item)
@@ -509,9 +539,16 @@ def add_focus_session(
 
 
 @app.get("/api/dashboard")
-def dashboard(db: Session = Depends(get_user_db)):
+def dashboard(db: Session = Depends(get_user_db), environment: str = "All"):
     today = date.today()
-    all_tasks = db.scalars(select(m.Task)).all()
+    task_query = select(m.Task)
+    note_query = select(m.Note).where(m.Note.archived.is_(False))
+    focus_query = select(m.FocusSession).where(m.FocusSession.completed.is_(True))
+    if environment in ("Work", "Personal"):
+        task_query = task_query.where(m.Task.environment == environment)
+        note_query = note_query.where(m.Note.environment == environment)
+        focus_query = focus_query.where(m.FocusSession.environment == environment)
+    all_tasks = db.scalars(task_query).all()
 
     total = len(all_tasks)
     completed = sum(t.completed for t in all_tasks)
@@ -535,22 +572,10 @@ def dashboard(db: Session = Depends(get_user_db)):
         for t in all_tasks
     )
 
-    focus = db.scalar(
-        select(func.count(m.FocusSession.id)).where(
-            m.FocusSession.completed.is_(True)
-        )
-    ) or 0
-
-    focus_minutes = db.scalar(
-        select(func.coalesce(func.sum(m.FocusSession.duration_minutes), 0))
-        .where(m.FocusSession.completed.is_(True))
-    ) or 0
-
-    note_count = db.scalar(
-        select(func.count(m.Note.id)).where(
-            m.Note.archived.is_(False)
-        )
-    ) or 0
+    focus_items = db.scalars(focus_query).all()
+    focus = len(focus_items)
+    focus_minutes = sum(item.duration_minutes for item in focus_items)
+    note_count = len(db.scalars(note_query).all())
 
     return {
         "total_tasks": total,
@@ -591,6 +616,7 @@ def backup(db: Session = Depends(get_user_db)):
                 "started_at": x.started_at.isoformat(),
                 "duration_minutes": x.duration_minutes,
                 "completed": x.completed,
+                "environment": x.environment,
             }
             for x in db.scalars(select(m.FocusSession)).all()
         ],

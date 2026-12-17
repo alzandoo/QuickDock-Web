@@ -2,6 +2,15 @@
 
 QuickDock Web is a React + TypeScript frontend with a FastAPI + SQLAlchemy backend and SQLite storage.
 
+## Workspace features
+
+- Work, Personal and All environment filtering across tasks, sticky notes, quick links and dashboard metrics.
+- Colour labels for tasks, sticky notes and quick links.
+- Sticky Notes uses a two-pane layout: note navigation on the left and the selected note's full content on the right.
+- Code Snippets has been removed from the frontend navigation. Existing snippet records and API endpoints remain in the backend and database.
+
+Existing databases are upgraded additively at startup. Existing tasks, notes and quick links are retained and assigned to the Work environment by default; existing task and quick-link colours default to blue. No snippet records are deleted.
+
 ## Run locally
 
 ### Backend (Windows PowerShell)

@@ -15,6 +15,8 @@ class Task(Base):
     status: Mapped[str] = mapped_column(String(20), default="Todo")
     due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     recurrence: Mapped[str] = mapped_column(String(12), default="None")
+    color: Mapped[str] = mapped_column(String(20), default="blue")
+    environment: Mapped[str] = mapped_column(String(20), default="Work")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 class Note(Base):
@@ -26,6 +28,7 @@ class Note(Base):
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
     color: Mapped[str] = mapped_column(String(20), default="yellow")
+    environment: Mapped[str] = mapped_column(String(20), default="Work")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 class Snippet(Base):
@@ -45,6 +48,8 @@ class QuickLink(Base):
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     url: Mapped[str] = mapped_column(String(1000), nullable=False)
     category: Mapped[str] = mapped_column(String(80), default="General")
+    color: Mapped[str] = mapped_column(String(20), default="blue")
+    environment: Mapped[str] = mapped_column(String(20), default="Work")
 
 class AppSetting(Base):
     __tablename__ = "settings"
@@ -59,6 +64,7 @@ class FocusSession(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     duration_minutes: Mapped[int] = mapped_column(Integer, default=25)
     completed: Mapped[bool] = mapped_column(Boolean, default=True)
+    environment: Mapped[str] = mapped_column(String(20), default="Work")
 
 
 class User(Base):

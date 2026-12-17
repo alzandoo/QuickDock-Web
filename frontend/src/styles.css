@@ -149,3 +149,7 @@
 .task-group-mini-action:hover{background:var(--panel2);color:var(--text)}
 .task-group-mini-action.danger:hover{color:#EF4444}
 .add-group-btn{white-space:nowrap}
+
+.task-group-colour-follow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--muted);font-size:12px}
+.task-group-colour-follow i{width:17px;height:17px;border-radius:50%;border:1px solid #ffffff55;display:inline-block}
+.task-group-colour-follow b{color:var(--text);font-weight:600}

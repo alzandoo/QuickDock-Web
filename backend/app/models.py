@@ -17,6 +17,7 @@ class Task(Base):
     recurrence: Mapped[str] = mapped_column(String(12), default="None")
     color: Mapped[str] = mapped_column(String(20), default="blue")
     environment: Mapped[str] = mapped_column(String(20), default="Work")
+    group_name: Mapped[str] = mapped_column(String(80), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 class Note(Base):

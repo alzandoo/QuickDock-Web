@@ -22,6 +22,7 @@ class TaskIn(BaseModel):
     recurrence: Literal["None", "Daily", "Weekly", "Monthly"] = "None"
     color: str = "#3B82F6"
     environment: Literal["Work", "Personal"] = "Work"
+    group_name: str = Field(default="", max_length=80)
     @field_validator("color")
     @classmethod
     def clean_color(cls, v): return validate_color(v)

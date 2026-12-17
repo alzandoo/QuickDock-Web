@@ -72,3 +72,7 @@ python -m pytest -q
 - The Tasks page uses a two-pane layout: select a task on the left and review its description, priority, status, category, environment, due date, recurrence and selected colour in the details panel.
 - Sticky Notes retain the two-pane list/detail layout and display note severity, environment, update time and full content in the details panel.
 - Existing named colours (blue, yellow, pink, green, purple and orange) are mapped to matching palette colours when displayed. Existing task and note records are preserved; the backend adds the note severity column automatically.
+
+
+### Custom task groups
+Create your own task groups (such as School Tasks, Children's Tasks, EPFO, TCS, or Personal), assign tasks to them, filter the task list by group, and rename or delete groups. Group names and colours are stored in per-user settings and included in backups. Deleting a group leaves its tasks intact as Ungrouped.

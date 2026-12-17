@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
                     )
 
                 additions = {
-                    "tasks": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'", "group_name": "VARCHAR(80) NOT NULL DEFAULT ''", "popup_enabled": "BOOLEAN NOT NULL DEFAULT FALSE"},
+                    "tasks": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'", "group_name": "VARCHAR(80) NOT NULL DEFAULT ''", "popup_enabled": "BOOLEAN NOT NULL DEFAULT FALSE", "subtasks": "TEXT NOT NULL DEFAULT '[]'"},
                     "notes": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'", "severity": "VARCHAR(12) NOT NULL DEFAULT 'Medium'"},
                     "quick_links": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
                     "focus_sessions": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
@@ -305,6 +305,8 @@ def toggle_task(item_id: int, db: Session = Depends(get_user_db)):
                     color=item.color,
                     environment=item.environment,
                     group_name=item.group_name,
+                    popup_enabled=item.popup_enabled,
+                    subtasks=item.subtasks,
                 )
             )
             db.commit()

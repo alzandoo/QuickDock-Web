@@ -20,6 +20,7 @@ class TaskIn(BaseModel):
     status: Literal["Todo", "In Progress", "Done"] = "Todo"
     due_at: datetime | None = None
     popup_enabled: bool = False
+    subtasks: str = "[]"
     recurrence: Literal["None", "Daily", "Weekly", "Monthly"] = "None"
     color: str = "#3B82F6"
     environment: Literal["Work", "Personal"] = "Work"

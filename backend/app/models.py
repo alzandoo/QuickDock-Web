@@ -14,6 +14,7 @@ class Task(Base):
     category: Mapped[str] = mapped_column(String(40), default="Work")
     status: Mapped[str] = mapped_column(String(20), default="Todo")
     due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    popup_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     recurrence: Mapped[str] = mapped_column(String(12), default="None")
     color: Mapped[str] = mapped_column(String(20), default="blue")
     environment: Mapped[str] = mapped_column(String(20), default="Work")

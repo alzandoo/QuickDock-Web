@@ -207,3 +207,8 @@ body, button, input, textarea, select { font-family: "Segoe UI", Arial, sans-ser
 .task-tree-add-group { font-size: 12px; }
 .subheading, .crumb { font-size: 13px; }
 .empty-state { font-size: 13px; }
+
+.task-popup-option { display:flex; flex-direction:column; gap:5px; }
+.task-popup-option span { display:flex; align-items:center; gap:9px; color:var(--text); }
+.task-popup-option input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent); }
+.task-popup-option small { color:var(--muted); font-size:12px; margin-left:25px; }

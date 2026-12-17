@@ -67,3 +67,26 @@ def test_authentication_and_user_isolation():
         assert c.get('/api/tasks', headers=h2).json() == []
         assert c.get('/api/tasks', headers=h1).json()[0]['title'] == 'private task'
         assert c.get('/api/tasks').status_code == 401
+
+def test_custom_panel_colors_and_note_severity(client):
+    task = client.post('/api/tasks', json={
+        'title': 'Custom colour task', 'priority': 'High', 'color': '#EF4444'
+    })
+    assert task.status_code == 201
+    assert task.json()['color'] == '#EF4444'
+    note = client.post('/api/notes', json={
+        'title': 'Critical note', 'content': 'Review immediately',
+        'severity': 'Critical', 'color': '#A855F7'
+    })
+    assert note.status_code == 201
+    assert note.json()['severity'] == 'Critical'
+    assert note.json()['color'] == '#A855F7'
+    updated = client.patch(f"/api/notes/{note.json()['id']}", json={
+        'title': 'Critical note', 'content': 'Updated', 'severity': 'High',
+        'color': '#06B6D4', 'environment': 'Work'
+    })
+    assert updated.status_code == 200
+    assert updated.json()['severity'] == 'High'
+    assert updated.json()['color'] == '#06B6D4'
+    client.delete(f"/api/tasks/{task.json()['id']}")
+    client.delete(f"/api/notes/{note.json()['id']}")

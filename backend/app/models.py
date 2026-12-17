@@ -28,6 +28,7 @@ class Note(Base):
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
     color: Mapped[str] = mapped_column(String(20), default="yellow")
+    severity: Mapped[str] = mapped_column(String(12), default="Medium")
     environment: Mapped[str] = mapped_column(String(20), default="Work")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

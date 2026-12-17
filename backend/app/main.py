@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
 
                 additions = {
                     "tasks": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
-                    "notes": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
+                    "notes": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'", "severity": "VARCHAR(12) NOT NULL DEFAULT 'Medium'"},
                     "quick_links": {"color": "VARCHAR(20) NOT NULL DEFAULT 'blue'", "environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
                     "focus_sessions": {"environment": "VARCHAR(20) NOT NULL DEFAULT 'Work'"},
                 }.get(table, {})

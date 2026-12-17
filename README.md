@@ -63,3 +63,12 @@ From the backend directory:
 ```powershell
 python -m pytest -q
 ```
+
+## Task and sticky-note colour controls
+
+- Tasks and sticky notes support an expanded 18-colour palette plus a custom colour picker.
+- The chosen colour is saved with the item and is used as the full-panel accent/background treatment.
+- Tasks retain their High/Medium/Low priority; sticky notes have a separate Critical/High/Medium/Low severity field.
+- The Tasks page uses a two-pane layout: select a task on the left and review its description, priority, status, category, environment, due date, recurrence and selected colour in the details panel.
+- Sticky Notes retain the two-pane list/detail layout and display note severity, environment, update time and full content in the details panel.
+- Existing named colours (blue, yellow, pink, green, purple and orange) are mapped to matching palette colours when displayed. Existing task and note records are preserved; the backend adds the note severity column automatically.
